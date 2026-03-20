@@ -1,0 +1,33 @@
+#蜂鸣器警报
+python3 /home/pi/uhandpi/board_demo/buzzer_control_demo.py
+
+#PWM舵机控制
+python3 /home/pi/uhandpi/board_demo/pwm_servo_control_demo.py
+
+#扩展版RGB灯控制
+python3 /home/pi/uhandpi/board_demo/rgb_control_demo.py
+
+#扩展板按键控制
+sudo systemctl stop hw_button_scan.service
+python3 /home/pi/uhandpi/board_demo/key.py
+sudo systemctl restart hw_button_scan.service
+
+#扩展板LED控制
+sudo systemctl stop hw_wifi.service
+python3 /home/pi/uhandpi/board_demo/led.py
+sudo systemctl stop hw_wifi.service
+
+#颜色分类
+python3 /home/pi/uhandpi/functions/color_classification.py
+
+#颜色跟踪
+python3 /home/pi/uhandpi/functions/color_tracking.py
+
+#人脸检测
+python3 /home/pi/uhandpi/functions/face_detection.py
+
+#剪刀石头布
+python3 /home/pi/uhandpi/functions/rock_paper_scissors.py
+
+#手势识别
+python3 /home/pi/uhandpi/functions/gesture_recognition.py
