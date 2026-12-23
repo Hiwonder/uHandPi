@@ -1,0 +1,3 @@
+# Servos whose direction is reversed on this hand: 1 thumb, 2 index, 3 middle, 4 ring, 5 little finger.
+# Use it when a fist action opens the hand and the open action closes it, e.g. reverse: [1, 2, 3, 4, 5]
+reverse: []

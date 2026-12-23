@@ -81,6 +81,25 @@ class SBusStatus:
         self.signal_loss = True
         self.fail_safe = False
 
+# Optional: servos whose direction is reversed on a particular hand, listed in
+# config/servo_reverse.yaml as "reverse: [1, 2, 3, 4, 5]". With no file or an empty list nothing changes.
+SERVO_REVERSE_FILE = '/home/pi/uhandpi/config/servo_reverse.yaml'
+# Sum of the low and high pulse each finger servo uses in the action groups (thumb 1000-2100,
+# fingers 950-2100). A reversed servo is sent (sum - pulse), so it stays in the same range.
+SERVO_RANGE_SUM = {1: 3100, 2: 3050, 3: 3050, 4: 3050, 5: 3050}
+
+def load_servo_reverse(path=SERVO_REVERSE_FILE):
+    try:
+        import yaml
+        with open(path) as f:
+            data = yaml.safe_load(f) or {}
+        return {int(s) for s in (data.get('reverse') or []) if int(s) in SERVO_RANGE_SUM}
+    except FileNotFoundError:
+        return set()
+    except Exception as e:
+        print('servo_reverse.yaml ignored:', e)
+        return set()
+
 class Board:
     buttons_map = {
             'GAMEPAD_BUTTON_MASK_L2':        0x0001,
@@ -103,6 +122,7 @@ class Board:
         self.recv_count = 0
         self.retry_times = 10
         self.servo_position = {'1': 500, '2': 500, '3': 500, '4': 500, '5': 500, '6': 500}
+        self.servo_reverse = load_servo_reverse()
 
         self.port = serial.Serial(None, baudrate, timeout=timeout)
         self.port.rts = False
@@ -355,6 +375,7 @@ class Board:
 
     def pwm_servo_set_position(self, duration, positions):
         duration = int(duration * 1000)
+        positions = [[i[0], max(500, min(2500, SERVO_RANGE_SUM[i[0]] - i[1])) if i[0] in self.servo_reverse else i[1]] for i in positions]
         data = [0x01, duration & 0xFF, 0xFF & (duration >> 8), len(positions)]
         for i in positions:
             data.extend(struct.pack("<BH", i[0], i[1]))
